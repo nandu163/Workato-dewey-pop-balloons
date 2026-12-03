@@ -32,12 +32,23 @@ small{display:block;margin-top:20px;color:#92a3ad}
 .balloon em{position:absolute;left:50%;top:40px;width:7px;height:16px;border-radius:50%;background:var(--c);opacity:0;animation:shard .45s .07s ease-out forwards}
 @keyframes shard{from{opacity:1;transform:translate(-50%,-50%) rotate(var(--a)) translateY(-18px)}to{opacity:0;transform:translate(-50%,-50%) rotate(var(--a)) translateY(-72px) scale(.4)}}
 #score{font-weight:700;color:var(--mint)}
+h1 span{color:#bda8f5}h1 span.brand{color:#5fd3d8}
+.balloon i{position:relative;background:radial-gradient(circle at 30% 20%,#fff 0 5%,var(--c) 18%)}
+.balloon i b{position:absolute;top:40%;width:10%;height:12%;border-radius:50%;background:var(--ink)}
+.balloon i b:first-child{left:28%}.balloon i b:nth-child(2){right:28%}
+.balloon i u{position:absolute;left:28%;top:52%;width:44%;height:22%;border-bottom:3px solid var(--ink);border-radius:0 0 50% 50%}
+#live{background:#042441;border:1px solid var(--blue);border-radius:16px;padding:10px 14px;text-align:left}
+#live h2{font-size:12px;text-transform:uppercase;color:var(--mint);margin:0 0 6px}
+#lines{height:130px;overflow-y:auto;font-size:15px;line-height:1.6}
+#lines strong{color:var(--mint);margin-right:8px}.partial{color:#bac4cc}.partial::after{content:"|";color:var(--teal)}
+mark{background:#5fd3d8;color:var(--ink);border-radius:5px;padding:0 4px;font-weight:700}
 </style></head><body><main>
-<h1>Workato meetup : <span>Dewey Pop</span></h1>
-<p>Say the word under a balloon to pop it.</p>
+<h1><span class="brand">Workato</span> meetup : <span>Dewey Pop</span></h1>
+<p>I am <strong>Pop</strong>. Say a word to pop its balloon.</p>
 <p id="score" aria-live="polite"></p>
 <div id="sky"></div>
+<section id="live"><h2>Live transcript</h2><div id="lines" aria-live="polite"></div></section>
 <div class="row"><button class="pill main" id="talk">Start voice host</button><button class="pill" id="fresh">New round</button></div>
-<p id="status">Tap balloons to play without voice.</p><p id="log"></p>
+<p id="status">Tap balloons to play without voice.</p>
 <small>Fan-made game. Not affiliated with or endorsed by Workato. Voice by Deepgram.</small>
 </main><script src="game.js"></script></body></html>

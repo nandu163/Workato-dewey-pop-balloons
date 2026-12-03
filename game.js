@@ -1,43 +1,28 @@
+// Most frequent terms on workato.com's homepage, counted Dec 2, 2026: [word, unused, spoken aliases]
 const WORDS = [
-["Recipe","A workflow made of a starting event and the steps that follow"],
-["Trigger","The event that kicks a workflow off"],
-["Action","A step the workflow performs after it starts"],
-["Connector","The plug that lets the platform talk to an app"],
-["Agent","AI that can decide on steps and carry them out"],
-["Genie","AI agent",["genies"]],
-["MCP","Three letters: a protocol that gives AI models access to tools",["model context protocol","mcp server"]],
-["iPaaS","Short for integration platform as a service",["i pass","eye pass","integration platform as a service"]],
-["Orchestration","Conducting many apps and agents so they work in the right order"],
-["Governance","Rules, approvals and oversight for what AI may do"],
-["Control Plane","The layer that governs every agent"],
-["Execution Plane","The layer that does the work"],
-["Agent Studio","The place where you build agents"],
-["AIRO","Assistant",["arrow","aero","airo"]],
-["AI Gateway","The checkpoint that requests to AI models pass through"],
-["API","How one program asks another for something",["a p i"]],
-["Context Graph","A connected map of your data, apps and processes"],
-["Workflow","A series of steps that gets a job done"],
-["Integration","Making two separate systems work together"],
-["Data Pipeline","A route that moves data from one place to another"],
-["Low Code","Building software mostly without writing programs",["low-code"]],
-["RPA","Software robots that click and type like a person",["robotic process automation","r p a"]],
-["EDI","Old reliable format for businesses to swap orders and invoices",["e d i","electronic data interchange"]],
-["IDP","Reading documents such as invoices automatically",["intelligent document processing","i d p"]],
-["Workbot","A chat bot that runs workflows from your team messenger",["work bot"]],
-["Sprawl","What happens when every team builds its own agents with no plan"],
-["Token","The unit of text that AI models count and bill",["tokens","token economics"]],
-["Model Routing","Picking which AI model should handle each request",["intelligent routing","routing"]],
-["Runtime","The engine where your automations actually run"],
-["Slack","The team chat app where many alerts land"],
-["Salesforce","A famous CRM with a cloud logo",["sales force"]],
-["NetSuite","A cloud system for finance and accounting",["net suite"]],
-["Procore","Software for managing construction projects",["pro core"]],
-["Invoice","The bill a supplier sends you"],
-["Approval","The yes a person gives before something goes ahead"],
-["Human in the Loop","A person checks the AI before it acts"]
+["AI", "", ["a i"]],
+["Agent", "", []],
+["Platform", "", []],
+["Integration", "", []],
+["Data", "", []],
+["Control", "", []],
+["Enterprise", "", []],
+["Orchestration", "", ["orchestrate"]],
+["MCP", "", ["m c p", "model context protocol"]],
+["Governance", "", ["govern"]],
+["iPaaS", "", ["i pass", "eye pass", "i paas"]],
+["Apps", "", ["app"]],
+["Workflow", "", ["work flow"]],
+["Execution", "", ["execute"]],
+["Scale", "", []],
+["API", "", ["a p i"]],
+["Process", "", ["processes"]],
+["Agentic", "", []],
+["Connectivity", "", []],
+["Automation", "", ["automate"]]
 ];
 const $ = id => document.getElementById(id);
-const COUNT = 10, COLORS = ["#bda8f5"];
+const COUNT = 10, COLORS = ["#5fd3d8"];
 const clean = s => " "+String(s).toLowerCase().replace(/[^a-z0-9]+/g," ").trim()+" ";
 let balloons=[];
 function newRound(){
@@ -47,12 +32,12 @@ function newRound(){
     el.style.left=(i%5)*20+10+(Math.random()*4-2)+"%";
     el.style.top=(i<5?4:52)+Math.random()*8+(i%2)*5+"%";
     el.style.animationDuration=3+Math.random()*2+"s"; el.style.animationDelay=-Math.random()*4+"s";
-    el.innerHTML='<i></i><s></s><span></span>';
+    el.innerHTML='<i><b></b><b></b><u></u></i><s></s><span></span>';
     el.style.setProperty("--c",COLORS[i%COLORS.length]); el.querySelector("span").textContent=w[0];
     const b={word:w[0],keys:[w[0],...(w[2]||[])],el,popped:false};
     el.onclick=()=>{pop(b); finish()}; return b;
   });
-  $("sky").replaceChildren(...balloons.map(b=>b.el)); score();
+  $("sky").replaceChildren(...balloons.map(b=>b.el)); $("lines").replaceChildren(); youLine=null; said=""; score();
 }
 let fx;
 function popSound(){
@@ -78,6 +63,37 @@ function hear(text){
   const t=clean(text);
   return balloons.filter(b=>b.keys.some(k=>{const c=clean(k).trimEnd(); return t.includes(c+" ")||t.includes(c+"s ")}) && pop(b)).length;
 }
+let youLine=null, ears;
+function words(node,text){
+  const keys=balloons.filter(b=>b.popped).flatMap(b=>b.keys).sort((a,b)=>b.length-a.length)
+    .map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
+  if(!keys.length){ node.textContent=text; return; }
+  const parts=text.split(new RegExp("\\b((?:"+keys.join("|")+")s?)\\b","i"));
+  node.replaceChildren(...parts.map((p,i)=>{ if(!(i%2)) return document.createTextNode(p); const m=document.createElement("mark"); m.textContent=p; return m; }));
+}
+function line(who,text,el){
+  if(!el){ el=document.createElement("div"); el.className=who==="Pop"?"pop-line":"you-line";
+    const n=document.createElement("strong"); n.textContent=who; el.append(n,document.createElement("span")); $("lines").append(el); }
+  words(el.lastChild,text); $("lines").scrollTop=$("lines").scrollHeight; return el;
+}
+// Live stream: show words as they are spoken and pop balloons mid-sentence.
+let said="";
+function onResult(m){
+  if(m.type!=="Results") return;
+  const t=m.channel.alternatives[0].transcript;
+  const full=(said+" "+t).trim(); if(!full) return;
+  const n=hear(full);
+  youLine=line("You",full,youLine); youLine.classList.toggle("partial",!m.speech_final);
+  if(m.is_final) said=full;
+  if(m.speech_final){ youLine=null; said=""; }
+  if(n) finish();
+}
+function listen(token){
+  const q=new URLSearchParams({model:"nova-3",encoding:"linear16",sample_rate:"24000",interim_results:"true",endpointing:"300"});
+  balloons.forEach(b=>q.append("keyterm",b.word));
+  ears=new WebSocket("wss://api.deepgram.com/v1/listen?"+q,["bearer",token]);
+  ears.onmessage=e=>onResult(JSON.parse(e.data));
+}
 function finish(){ if(balloons.every(b=>b.popped)) announce("You popped them all. You win!"); }
 /* ---------- Deepgram Voice Agent ---------- */
 let ws, ctx, stream, node, ping, playAt=0, playing=[], live=false;
@@ -91,9 +107,9 @@ function settings(){
     agent:{language:"en",
       listen:{provider:{type:"deepgram",model:"nova-3",keyterms:balloons.map(b=>b.word)}},
       think:{provider:{type:"open_ai",model:"gpt-4o-mini",temperature:0.7},
-        prompt:"You are Dot, a cheerful host of a balloon popping word game. The player pops balloons by saying the words under them: "+balloons.map(b=>b.word).join(", ")+". The screen handles popping. Reply with at most four words of encouragement. Never say any of the balloon words yourself."},
+        prompt:"You are Pop, a cheerful host of a balloon popping word game. The player pops balloons by saying the words under them: "+balloons.map(b=>b.word).join(", ")+". The screen handles popping. Reply with at most four words of encouragement. Never say any of the balloon words yourself."},
       speak:{provider:{type:"deepgram",model:"aura-2-thalia-en"}},
-      greeting:"Hi, I'm Dot! Say a word to pop its balloon."
+      greeting:"Hi, I am Pop! Say a word to pop its balloon."
     }};
 }
 function play(buf){
@@ -110,11 +126,11 @@ async function mic(){
   registerProcessor("m",M)`;
   await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code],{type:"application/javascript"})));
   node=new AudioWorkletNode(ctx,"m");
-  node.port.onmessage=e=>ws&&ws.readyState===1&&ws.send(e.data);
+  node.port.onmessage=e=>[ws,ears].forEach(s=>s&&s.readyState===1&&s.send(e.data));
   ctx.createMediaStreamSource(stream).connect(node); node.connect(ctx.destination);
 }
 function stop(msg){
-  live=false; clearInterval(ping); if(ws){ws.onclose=null;ws.close();ws=null}
+  live=false; clearInterval(ping); if(ears){ears.onmessage=null;ears.close();ears=null} youLine=null; said=""; if(ws){ws.onclose=null;ws.close();ws=null}
   stream&&stream.getTracks().forEach(t=>t.stop()); ctx&&ctx.close(); ctx=stream=null; playing=[]; playAt=0;
   $("talk").textContent="Start voice host"; $("talk").disabled=false; status(msg||"Voice off. Tapping still works.");
 }
@@ -128,6 +144,7 @@ async function start(){
     const {access_token}=await r.json();
     ws=new WebSocket("wss://agent.deepgram.com/v1/agent/converse",["bearer",access_token]);
     ws.binaryType="arraybuffer";
+    listen(access_token);
     ws.onopen=()=>send(settings());
     ws.onclose=e=>stop("Voice disconnected ("+e.code+"). Tapping still works.");
     ws.onmessage=async e=>{
@@ -136,7 +153,10 @@ async function start(){
       if(m.type==="SettingsApplied"){ live=true; await mic(); ping=setInterval(()=>send({type:"KeepAlive"}),8000);
         $("talk").textContent="Stop voice host"; $("talk").disabled=false; status("Listening. Headphones help in a noisy room."); }
       else if(m.type==="UserStartedSpeaking") hush();
-      else if(m.type==="ConversationText"){ $("log").textContent=(m.role==="user"?"You: ":"Dot: ")+m.content; if(m.role==="user"&&hear(m.content)) finish(); }
+      else if(m.type==="ConversationText"){
+        if(m.role!=="user") line("Pop",m.content);
+        else if(!ears||ears.readyState!==1){ const n=hear(m.content); line("You",m.content); if(n) finish(); } // fallback if the live stream is down
+      }
       else if(m.type==="Error") stop("Deepgram error: "+(m.description||m.code));
     };
   }catch(err){ stop("Could not start voice: "+err.message); }
