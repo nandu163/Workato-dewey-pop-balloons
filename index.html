@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workato meetup : Dewey Pop</title>
+<link href="https://fonts.googleapis.com/css2?family=Besley:wght@600&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#001b34;--ink:#04141a;--teal:#00d4d8;--mint:#8fe8ea;--blue:#216dca;--ice:#f4f7fb;--pink:#f27be0}
+*{box-sizing:border-box}body{margin:0;background:var(--navy);color:var(--ice);font-family:Figtree,Helvetica,Arial,sans-serif}
+main{max-width:620px;margin:auto;padding:24px 14px 40px;text-align:center}
+h1{font-family:Besley,Georgia,serif;font-size:clamp(30px,8vw,48px);margin:8px 0}h1 span{color:var(--mint)}
+p{margin:6px 0;color:#bac4cc}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+button{font:600 15px Figtree,Helvetica,sans-serif;cursor:pointer}
+.pill{border-radius:999px;border:2px solid var(--ice);background:none;color:var(--ice);padding:10px 20px}
+.pill.main,.pill[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--ink)}
+#clue{background:#042441;border:1px solid var(--blue);border-radius:16px;padding:14px;min-height:76px;display:flex;align-items:center;justify-content:center;font-size:17px}
+#card{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
+.sq{aspect-ratio:1;border-radius:12px;border:1px solid #214a70;background:var(--ice);color:var(--ink);padding:1px;font-size:clamp(9px,2.5vw,14px);overflow-wrap:anywhere}
+.sq.on{background:var(--teal);border-color:var(--mint)}.sq.win{background:var(--pink)}
+.sq.no{animation:no .35s}@keyframes no{33%{transform:translateX(-5px)}66%{transform:translateX(5px)}}
+#status{font-size:14px}#log{font-size:14px;color:var(--mint);min-height:40px}
+small{display:block;margin-top:20px;color:#92a3ad}
+#sky{position:relative;height:430px;margin-top:10px}
+.balloon{position:absolute;width:20%;margin-left:-10%;background:none;border:0;padding:0;color:var(--ice);display:flex;flex-direction:column;align-items:center;animation:float 4s ease-in-out infinite alternate}
+.balloon i{width:78%;max-width:78px;aspect-ratio:5/6;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 6%,var(--c) 24%)}
+.balloon s{width:2px;height:26px;background:#92a3ad}
+.balloon span{background:var(--ice);color:var(--ink);border-radius:999px;padding:3px 6px;font-size:clamp(10px,2.8vw,14px);line-height:1.15}
+@keyframes float{from{translate:0 0}to{translate:0 18px}}
+.balloon.pop{animation-play-state:paused;pointer-events:none}
+.balloon.pop i{animation:burst .12s ease-out forwards}
+.balloon.pop s,.balloon.pop span{visibility:hidden}
+@keyframes burst{60%{transform:scale(1.35);opacity:1}to{transform:scale(1.5);opacity:0;visibility:hidden}}
+.balloon em{position:absolute;left:50%;top:40px;width:7px;height:16px;border-radius:50%;background:var(--c);opacity:0;animation:shard .45s .07s ease-out forwards}
+@keyframes shard{from{opacity:1;transform:translate(-50%,-50%) rotate(var(--a)) translateY(-18px)}to{opacity:0;transform:translate(-50%,-50%) rotate(var(--a)) translateY(-72px) scale(.4)}}
+#score{font-weight:700;color:var(--mint)}
+</style></head><body><main>
+<h1>Workato meetup : <span>Dewey Pop</span></h1>
+<p>Say the word under a balloon to pop it.</p>
+<p id="score" aria-live="polite"></p>
+<div id="sky"></div>
+<div class="row"><button class="pill main" id="talk">Start voice host</button><button class="pill" id="fresh">New round</button></div>
+<p id="status">Tap balloons to play without voice.</p><p id="log"></p>
+<small>Fan-made game. Not affiliated with or endorsed by Workato. Voice by Deepgram.</small>
+</main><script src="game.js"></script></body></html>
